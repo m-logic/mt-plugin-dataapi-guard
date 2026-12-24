@@ -1,80 +1,82 @@
 # DataAPIGuard plugin
 
-Movable Type の Data API を、認証したユーザーだけが使えるようにするプラグインです。未認証のリクエストには、認証に関するエンドポイントだけを許可します。
+<kbd><b>English</b></kbd> [<kbd>日本語</kbd>](README.ja.md)
 
-Data API には、公開済みの記事の一覧のように、未認証でも使えるエンドポイントが数多くあります。Data API を認証したユーザーだけが使っている環境では、これらを閉じることで、外部の第三者から届く範囲を小さくできます。
+DataAPIGuard is a plugin that allows only authenticated users to use the Movable Type Data API. Unauthenticated requests can use only the authentication endpoints.
 
-個別の脆弱性を修正するものではないため、本体のアップデートは別途適用してください。
+The Data API has many endpoints that can be used without authentication, such as the list of published entries. If only authenticated users use the Data API in your environment, closing these endpoints reduces what third parties can reach from the outside.
 
-## 動作
+This plugin does not fix individual vulnerabilities. Please continue to apply Movable Type updates separately.
 
-既定では、未認証のリクエストが使えるエンドポイントは、次の 5 つだけになります。
+## Behavior
 
-| ID | エンドポイント | 用途 |
+By default, unauthenticated requests can use only the following five endpoints.
+
+| ID | Endpoint | Purpose |
 | --- | --- | --- |
-| `authorize` | `GET /authorization` | サインイン画面 |
-| `authenticate` | `POST /authentication` | サインイン |
-| `get_token` | `POST /token` | アクセストークンの発行 |
-| `revoke_authentication` | `DELETE /authentication` | サインアウト |
-| `revoke_token` | `DELETE /token` | アクセストークンの破棄 |
+| `authorize` | `GET /authorization` | Sign-in page |
+| `authenticate` | `POST /authentication` | Sign in |
+| `get_token` | `POST /token` | Issue an access token |
+| `revoke_authentication` | `DELETE /authentication` | Sign out |
+| `revoke_token` | `DELETE /token` | Revoke an access token |
 
-* それ以外のエンドポイントに未認証でリクエストすると、`401 Unauthorized` になります。本体が、認証が必要なエンドポイントに返す応答と同じです。
-* 認証済みのリクエストの動作は変わりません。権限の判定は本体のままです。
-* ほかのプラグインが追加したエンドポイントと、Data API を継承したアプリケーション（[DataAPIProxy プラグイン](https://github.com/m-logic/mt-plugin-dataapi-proxy)など）を経由したリクエストにも適用します。
-* API のバージョン番号を返す `/version` と、`OPTIONS` メソッドへの応答は変わりません。
-* 管理画面（`mt.cgi`）には関与しません。
-* 本体のファイルは書き換えません。プラグインを外すと元の動作に戻ります。
+* Unauthenticated requests to any other endpoint receive `401 Unauthorized`. This is the same response that Movable Type returns for endpoints that require authentication.
+* The behavior of authenticated requests does not change. Movable Type still checks permissions as usual.
+* The restriction also applies to endpoints added by other plugins, and to requests made through applications that inherit from the Data API, such as the [DataAPIProxy plugin](https://github.com/m-logic/mt-plugin-dataapi-proxy).
+* The responses to `/version`, which returns the API version number, and to the `OPTIONS` method do not change.
+* The plugin does not affect the admin screen (`mt.cgi`).
+* The plugin does not modify any Movable Type files. Removing the plugin restores the original behavior.
 
-## 設定
+## Settings
 
-システムの「プラグイン」画面で DataAPIGuard の「設定」を開くと、動作を変更できます。変更できるのはシステム管理者だけです。保存した内容はすぐに反映され、再起動は不要です。
+To change the behavior, open the system-level Plugins screen and go to the settings of DataAPIGuard. Only system administrators can change the settings. Changes take effect as soon as you save them, and no restart is required.
 
-| 項目 | 内容 |
+| Setting | Description |
 | --- | --- |
-| 未認証のリクエスト | 「認証に関するエンドポイントだけを許可する」（既定）、「制限しない」、「すべて制限する」から選びます。「制限しない」にすると、本体の既定の動作に戻ります。 |
-| 追加で許可するエンドポイント | 未認証でも使えるようにするエンドポイントの ID を、カンマ、空白、改行のいずれかで区切って入力します。例: `list_entries, get_entry` |
+| Unauthenticated requests | Select "Allow only the authentication endpoints" (default), "Do not restrict" or "Restrict all endpoints". "Do not restrict" restores the default behavior of Movable Type. |
+| Additional endpoints | Enter the IDs of the endpoints that unauthenticated requests can also use, separated by commas, spaces or line breaks. Example: `list_entries, get_entry` |
 
-追加したエンドポイントは、本体の既定の動作のまま未認証で使えます。必要なものだけを指定してください。
+Unauthenticated requests can use the additional endpoints with the default behavior of Movable Type. Specify only the endpoints that you need.
 
-### エンドポイントを許可する例
+### Examples of additional endpoints
 
-| 用途 | 指定する ID |
+| Purpose | IDs to specify |
 | --- | --- |
-| 公開済みの記事の一覧と、個別の記事 | `list_entries, get_entry` |
-| 公開済みのコンテンツデータの一覧と、個別のコンテンツデータ | `list_content_data, get_content_data` |
-| サイト内検索 | `search` |
-| カテゴリの一覧 | `list_categories` |
-| エンドポイントの一覧（`/endpoints`） | `list_endpoints` |
+| List of published entries, and individual entries | `list_entries, get_entry` |
+| List of published content data, and individual content data | `list_content_data, get_content_data` |
+| Site search | `search` |
+| List of categories | `list_categories` |
+| List of endpoints (`/endpoints`) | `list_endpoints` |
 
-複数の用途で使う場合は、`list_entries, get_entry, search` のように並べます。
+To combine several purposes, list the IDs together, as in `list_entries, get_entry, search`.
 
-* ID は、大文字と小文字も含めて正確に入力してください。存在しない ID を入力しても、エラーは表示されません。
-* 記事の作成（`create_entry`）など、本体で認証が必要なエンドポイントは、指定しても未認証では使えません。
+* Enter each ID exactly, including upper and lower case. No error is shown for an ID that does not exist.
+* Endpoints for which Movable Type itself requires authentication, such as creating an entry (`create_entry`), remain unavailable to unauthenticated requests even if you specify them.
 
-### すべて制限する
+### Restrict all endpoints
 
-認証に関するエンドポイントも含めて、未認証のリクエストをすべて `401 Unauthorized` にします。未認証で使えるのは「追加で許可するエンドポイント」に指定したものだけです。DataAPIProxy プラグインだけで Data API を使用し、`mt-data-api.cgi` を直接使用しない場合などに選びます。
+This option returns `401 Unauthorized` for all unauthenticated requests, including those to the authentication endpoints. Unauthenticated requests can use only the endpoints specified in "Additional endpoints". Select this option if, for example, you use the Data API only through the DataAPIProxy plugin and do not use `mt-data-api.cgi` directly.
 
-* `mt-data-api.cgi` でのサインインと、アクセストークンの再発行ができなくなります。必要な場合は `authenticate` や `get_token` を「追加で許可するエンドポイント」に指定してください。
-* 発行済みのアクセストークンは、有効期限まで使えます。
-* DataAPIProxy プラグインは、管理画面にサインインしているユーザーがそのまま使用できます。
+* Signing in and reissuing access tokens through `mt-data-api.cgi` are no longer possible. If you need them, specify `authenticate` or `get_token` in "Additional endpoints".
+* Access tokens that have already been issued can be used until they expire.
+* Users who are signed in to the admin screen can continue to use the DataAPIProxy plugin.
 
-### 環境変数（任意）
+### Configuration directives (optional)
 
-`mt-config.cgi` に次の環境変数を書くと、その項目は環境変数の値が使われ、設定画面では変更できなくなります。設定を固定したい場合に使用します。書かなければ、設定画面の内容が使われます。
+If you add the following directives to `mt-config.cgi`, their values are used for the corresponding settings, which can then no longer be changed on the settings screen. Use them when you want to lock the settings. Without them, the values on the settings screen are used.
 
-    # 1: 制限しない / 0: 認証に関するエンドポイントだけを許可する / none: すべて制限する
+    # 1: Do not restrict / 0: Allow only the authentication endpoints / none: Restrict all endpoints
     DataAPIGuardAllowAnonymous 0
 
-    # 追加で許可するエンドポイント
+    # Additional endpoints
     DataAPIGuardAnonymousEndpoints list_entries, get_entry
 
-## 注意
+## Notes
 
-* 未認証で Data API を呼び出している処理（公開ページの JavaScript によるサイト内検索など）は、動かなくなります。導入の前に、Web サーバーのアクセスログで `mt-data-api.cgi` へのリクエストを確認してください。
-* Data API をまったく使用していない場合は、`mt-data-api.cgi` へのアクセスを Web サーバーで拒否する方が確実です。
+* Anything that calls the Data API without authentication, such as a site search that uses JavaScript on public pages, will stop working. Before installing the plugin, check your web server's access log for requests to `mt-data-api.cgi`.
+* If you do not use the Data API at all, denying access to `mt-data-api.cgi` on the web server is a more reliable measure.
 
-## 確認したバージョン
+## Tested versions
 
 * 6.8.8
 * 7.906.5
@@ -83,14 +85,14 @@ Data API には、公開済みの記事の一覧のように、未認証でも�
 * 9.0.13
 * 9.3.3
 
-DataAPIProxy プラグインとの併用は、7.906.5、8.0.13、8.8.9、9.3.3 で確認しています。
+Use together with the DataAPIProxy plugin has been tested on 7.906.5, 8.0.13, 8.8.9 and 9.3.3.
 
-## 導入
+## Installation
 
-`plugins/DataAPIGuard` を Movable Type の `plugins` ディレクトリに置き、PSGI で動かしている場合はプロセスを再起動します。
+Place `plugins/DataAPIGuard` in the `plugins` directory of Movable Type. If you run Movable Type with PSGI, restart the process.
 
-## ライセンス
+## License
 
-MIT License です。詳細は [LICENSE](LICENSE) を参照してください。
+This plugin is released under the MIT License. See [LICENSE](LICENSE) for details.
 
 Copyright © 2026 M-Logic, Inc.
