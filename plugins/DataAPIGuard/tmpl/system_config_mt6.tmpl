@@ -1,0 +1,29 @@
+<mtapp:setting
+   id="dataapiguard-anonymous-access"
+   label="<__trans phrase="Unauthenticated requests">">
+  <mt:if name="guard_access_readonly">
+  <input type="hidden" name="anonymous_access" value="<mt:var name="guard_access_stored" escape="html">" />
+  </mt:if>
+  <ul class="multiple-selection">
+    <li><input type="radio" id="dataapiguard-anonymous-access-auth-only" name="anonymous_access" value="auth_only"<mt:if name="guard_access_auth_only"> checked="checked"</mt:if><mt:if name="guard_access_readonly"> disabled="disabled"</mt:if> /><label for="dataapiguard-anonymous-access-auth-only"> <__trans phrase="Allow only the authentication endpoints (sign-in, sign-out and access tokens)"></label></li>
+    <li><input type="radio" id="dataapiguard-anonymous-access-allow" name="anonymous_access" value="allow"<mt:if name="guard_access_allow"> checked="checked"</mt:if><mt:if name="guard_access_readonly"> disabled="disabled"</mt:if> /><label for="dataapiguard-anonymous-access-allow"> <__trans phrase="Do not restrict (default behavior of Movable Type)"></label></li>
+    <li><input type="radio" id="dataapiguard-anonymous-access-deny" name="anonymous_access" value="deny"<mt:if name="guard_access_deny"> checked="checked"</mt:if><mt:if name="guard_access_readonly"> disabled="disabled"</mt:if> /><label for="dataapiguard-anonymous-access-deny"> <__trans phrase="Restrict all endpoints (except the additional endpoints)"></label></li>
+  </ul>
+  <mt:if name="guard_access_readonly">
+  <div class="hint"><__trans phrase="This setting is specified by [_1] in mt-config.cgi and cannot be changed here." params="DataAPIGuardAllowAnonymous"></div>
+  </mt:if>
+</mtapp:setting>
+
+<mtapp:setting
+   id="dataapiguard-anonymous-endpoints"
+   label="<__trans phrase="Additional endpoints">"
+   hint="<__trans phrase="IDs of the endpoints that unauthenticated requests can also use, separated by commas, spaces or line breaks. Example: list_entries, get_entry">"
+   show_hint="1">
+  <mt:if name="guard_endpoints_readonly">
+  <input type="hidden" name="anonymous_endpoints" value="<mt:var name="guard_endpoints_stored" escape="html">" />
+  </mt:if>
+  <textarea name="anonymous_endpoints" id="dataapiguard-anonymous-endpoints" class="text low" rows="3"<mt:if name="guard_endpoints_readonly"> disabled="disabled"</mt:if>><mt:var name="guard_endpoints" escape="html"></textarea>
+  <mt:if name="guard_endpoints_readonly">
+  <div class="hint"><__trans phrase="This setting is specified by [_1] in mt-config.cgi and cannot be changed here." params="DataAPIGuardAnonymousEndpoints"></div>
+  </mt:if>
+</mtapp:setting>

@@ -1,0 +1,26 @@
+id: DataAPIGuard
+key: DataAPIGuard
+name: DataAPIGuard
+version: 1.0
+author_name: 'M-Logic, Inc.'
+author_link: 'https://m-logic.co.jp/'
+plugin_link: 'https://github.com/m-logic/mt-plugin-dataapi-guard'
+description: <__trans phrase="Allows only authenticated users to use the Data API. Unauthenticated requests can use only the authentication endpoints.">
+l10n_class: DataAPIGuard::L10N
+settings:
+  anonymous_access:
+    scope: system
+    default: auth_only
+  anonymous_endpoints:
+    scope: system
+    default: ''
+system_config_template:
+  code: $DataAPIGuard::DataAPIGuard::Config::template
+config_settings:
+  DataAPIGuardAllowAnonymous: {}
+  DataAPIGuardAnonymousEndpoints: {}
+callbacks:
+  init_app:
+    handler: $DataAPIGuard::DataAPIGuard::Guard::install
+    priority: 1
+  save_config_filter.DataAPIGuard: $DataAPIGuard::DataAPIGuard::Config::save_filter
