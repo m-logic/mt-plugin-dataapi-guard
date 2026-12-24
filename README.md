@@ -85,7 +85,7 @@ If you add the following directives to `mt-config.cgi`, their values are used fo
 * 9.0.13
 * 9.3.3
 
-Use together with the DataAPIProxy plugin has been tested on 7.906.5, 8.0.13, 8.8.9 and 9.3.3.
+Use together with the DataAPIProxy plugin has been tested on 7.906.5, 8.0.13, 8.8.9, 9.0.13 and 9.3.3.
 
 ## Installation
 
